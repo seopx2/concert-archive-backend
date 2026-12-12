@@ -4,8 +4,9 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException,Response, status
 from sqlalchemy.orm import Session
 from app.db.database import get_db
-from app.schemas.performance import PerformanceCreate, PerformanceResponse, PerformanceUpdate
+from app.schemas.performance import PerformanceCreate, PerformanceResponse, PerformanceUpdate, TicketParseRequest, TicketParseResponse
 from app.services import performance_service
+from app.services.ticket_parser import ticket_parser
 
 router = APIRouter()
 
@@ -17,6 +18,12 @@ def create_performance(
 ):
     return performance_service.create_performance_log(db, payload)
 
+@router.post("/parse-ticket", response_model=TicketParseResponse)
+def parse_ticket_ocr_text(
+    payload: TicketParseRequest,
+    db: Session = Depends(get_db),
+):
+    return ticket_parser.parse(payload.raw_text, db=db)
 
 @router.get("/", response_model=List[PerformanceResponse])
 def list_performances(

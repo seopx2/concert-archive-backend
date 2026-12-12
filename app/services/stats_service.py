@@ -133,13 +133,17 @@ def get_annual_summary(
         for row in venue_rows
     ]
 
-    # 6. 최다 관람 아티스트/작품 TOP 3
+    # 6. 최다 관람 아티스트/작품 TOP 3 (미입력 기록 제외)
     artist_rows = (
         db.query(
             PerformanceLog.artist_or_work,
             func.count(PerformanceLog.id).label("watch_count"),
         )
-        .filter(*base_log_filter)
+        .filter(
+            *base_log_filter,
+            PerformanceLog.artist_or_work.isnot(None),
+            PerformanceLog.artist_or_work != "",
+        )
         .group_by(PerformanceLog.artist_or_work)
         .order_by(desc("watch_count"), PerformanceLog.artist_or_work.asc())
         .limit(3)

@@ -15,7 +15,7 @@ class PerformanceLog(Base):
 
     category = Column(String(30), nullable=False)  # CONCERT, FESTIVAL, MUSICAL, EVENT
     title = Column(String(150), nullable=False)
-    artist_or_work = Column(String(100), nullable=False)
+    artist_or_work = Column(String(100), nullable=True)
     visited_date = Column(Date, nullable=False)
     seat_info = Column(String(100), nullable=True)
     memo = Column(Text, nullable=True)

@@ -34,7 +34,7 @@ class VenueResponse(BaseModel):
 class PerformanceCreate(BaseModel):
     category: str  # CONCERT, FESTIVAL, MUSICAL, EVENT
     title: str
-    artist_or_work: str
+    artist_or_work: Optional[str] = None
     visited_date: date
     seat_info: Optional[str] = None
     memo: Optional[str] = None
@@ -48,7 +48,7 @@ class PerformanceResponse(BaseModel):
     id: int
     category: str
     title: str
-    artist_or_work: str
+    artist_or_work: Optional[str] = None
     visited_date: date
     seat_info: Optional[str] = None
     memo: Optional[str] = None
@@ -75,3 +75,19 @@ class PerformanceUpdate(BaseModel):
     venue_name: Optional[str] = None
     venue_region: Optional[str] = None
     expenses: Optional[List[ExpenseItemCreate]] = None
+
+# --- 티켓 OCR 텍스트 파싱 요청/응답 스키마 ---
+class TicketParseRequest(BaseModel):
+    raw_text: str
+
+
+class TicketParseResponse(BaseModel):
+    category: str = "CONCERT"
+    title: Optional[str] = None
+    artist_or_work: Optional[str] = None
+    visited_date: Optional[date] = None
+    venue_name: Optional[str] = None
+    venue_region: Optional[str] = None
+    seat_info: Optional[str] = None
+    ticket_amount: Optional[int] = None
+    confidence_notes: List[str] = []

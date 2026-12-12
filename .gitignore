@@ -1,0 +1,24 @@
+# 환경변수 (DB 비밀번호, 시크릿 키 보호 - 필수!)
+.env
+.env.*
+
+# 파이썬 가상환경
+venv/
+.venv/
+env/
+
+# 파이썬 캐시 및 컴파일 파일
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# 로컬 테스트용 DB 파일
+*.db
+*.sqlite3
+
+# 에디터 및 OS 시스템 파일
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

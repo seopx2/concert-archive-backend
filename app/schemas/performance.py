@@ -34,7 +34,7 @@ class VenueResponse(BaseModel):
 class PerformanceCreate(BaseModel):
     category: str  # CONCERT, FESTIVAL, MUSICAL, EVENT
     title: str
-    artist_or_work: str
+    artist_or_work: Optional[str] = None
     visited_date: date
     seat_info: Optional[str] = None
     memo: Optional[str] = None
@@ -48,7 +48,7 @@ class PerformanceResponse(BaseModel):
     id: int
     category: str
     title: str
-    artist_or_work: str
+    artist_or_work: Optional[str] = None
     visited_date: date
     seat_info: Optional[str] = None
     memo: Optional[str] = None

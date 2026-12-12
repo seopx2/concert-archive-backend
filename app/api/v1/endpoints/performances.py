@@ -19,9 +19,11 @@ def create_performance(
     return performance_service.create_performance_log(db, payload)
 
 @router.post("/parse-ticket", response_model=TicketParseResponse)
-def parse_ticket_text(payload: TicketParseRequest):
-    return ticket_parser.parse(payload.raw_text)
-
+def parse_ticket_ocr_text(
+    payload: TicketParseRequest,
+    db: Session = Depends(get_db),
+):
+    return ticket_parser.parse(payload.raw_text, db=db)
 
 @router.get("/", response_model=List[PerformanceResponse])
 def list_performances(

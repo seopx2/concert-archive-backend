@@ -1,0 +1,33 @@
+from pydantic import BaseModel, Field, field_validator
+
+
+class AuthRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=30)
+    password: str = Field(..., min_length=4, max_length=100)
+
+    @field_validator("username")
+    @classmethod
+    def strip_username(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("아이디는 공백 제외 2자 이상이어야 합니다.")
+        return cleaned
+
+
+class NicknameUpdateRequest(BaseModel):
+    nickname: str = Field(..., min_length=1, max_length=30)
+
+    @field_validator("nickname")
+    @classmethod
+    def strip_nickname(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("닉네임은 공백만 입력할 수 없습니다.")
+        return cleaned
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    username: str
+    nickname: str

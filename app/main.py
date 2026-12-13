@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.database import Base, engine
 from app.models import User, Venue, PerformanceLog, ExpenseItem  # 모델 로드
-from app.api.v1.endpoints.router import api_router
+from app.api.v1.router import api_router
 
 
 # Neon DB에 테이블이 없으면 자동 생성

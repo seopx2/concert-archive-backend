@@ -2,7 +2,6 @@
 # 지출 내역 테이블을 한 번에 조인해서 관람 횟수까지 같이 세면, 지출 항목이 3개인 공연 1건이 관람 횟수 3회로 뻥튀기되는 문제가 생기는데 이를 막기 위해 관람 횟수 집계/지출 합계 쿼리를 분리함.
 
 from datetime import date
-from typing import Optional
 from sqlalchemy import desc, extract, func
 from sqlalchemy.orm import Session
 from app.models.performance import ExpenseItem, PerformanceLog
@@ -13,17 +12,11 @@ from app.schemas.stats import (
     MonthlyStat,
     VenueStat,
 )
-from app.services.performance_service import _get_or_create_test_user
 
 
 def get_annual_summary(
-    db: Session, year: int, user_id: Optional[int] = None
+    db: Session, user_id: int, year: int
 ) -> AnnualSummaryResponse:
-    # 추후 JWT 인증 연동 시 로그인한 user_id를 그대로 넘겨받도록 대비
-    if user_id is None:
-        user_id = _get_or_create_test_user(db).id
-
-    # (user_id, visited_date) 복합 인덱스를 활용할 수 있도록 연초~연말 범위 조건 사용
     start_date = date(year, 1, 1)
     end_date = date(year, 12, 31)
 
@@ -50,7 +43,7 @@ def get_annual_summary(
         or 0
     )
 
-    # 3. 지출 항목별 합계 (기본 5개 카테고리 0원 초기화 후 실제 데이터 반영)
+    # 3. 지출 항목별 합계
     by_expense_type: dict[str, int] = {
         "TICKET": 0,
         "TRANSPORT": 0,

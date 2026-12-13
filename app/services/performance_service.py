@@ -2,7 +2,7 @@
 
 from typing import List, Optional
 from sqlalchemy import extract
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.models.performance import ExpenseItem, PerformanceLog
 from app.models.venue import Venue
 from app.schemas.performance import PerformanceCreate, PerformanceUpdate
@@ -58,7 +58,10 @@ def create_performance_log(
 def get_performance_logs(
     db: Session, user_id: int, year: Optional[int] = None
 ) -> List[PerformanceLog]:
-    query = db.query(PerformanceLog).filter(PerformanceLog.user_id == user_id)
+    query = db.query(PerformanceLog).options(
+    joinedload(PerformanceLog.venue),
+    selectinload(PerformanceLog.expenses),
+)
     if year:
         query = query.filter(extract("year", PerformanceLog.visited_date) == year)
     return query.order_by(
@@ -70,13 +73,14 @@ def get_performance_log_by_id(
     db: Session, user_id: int, performance_id: int
 ) -> Optional[PerformanceLog]:
     return (
-        db.query(PerformanceLog)
-        .filter(
-            PerformanceLog.id == performance_id,
-            PerformanceLog.user_id == user_id,
-        )
-        .first()
+    db.query(PerformanceLog)
+    .options(
+        joinedload(PerformanceLog.venue),
+        selectinload(PerformanceLog.expenses),
     )
+    .filter(PerformanceLog.id == performance_id, PerformanceLog.user_id == user_id)
+    .first()
+)
 
 
 def update_performance_log(

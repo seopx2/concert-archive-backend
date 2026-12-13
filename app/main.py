@@ -11,7 +11,14 @@ from app.api.v1.router import api_router
 # Neon DB에 테이블이 없으면 자동 생성
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title=settings.PROJECT_NAME)
+is_prod = settings.ENV.lower() == "production"
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,

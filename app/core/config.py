@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Concert Life Archive"
+    ENV: str = "development"  # 개발 환경: development, 배포 환경: production
     DATABASE_URL: str
     SECRET_KEY: str = "change-this-in-production"
     ALGORITHM: str = "HS256"

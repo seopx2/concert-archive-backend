@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field, field_validator
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AuthRequest(BaseModel):
@@ -31,3 +32,12 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     username: str
     nickname: str
+
+
+class UserMeResponse(BaseModel):
+    id: int
+    username: str
+    nickname: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

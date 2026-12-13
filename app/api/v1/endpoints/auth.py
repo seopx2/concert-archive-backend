@@ -4,7 +4,7 @@ from app.api.v1.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.auth import AuthRequest, NicknameUpdateRequest, TokenResponse
+from app.schemas.auth import AuthRequest, NicknameUpdateRequest, TokenResponse, UserMeResponse
 
 router = APIRouter()
 
@@ -65,3 +65,8 @@ def update_nickname(
         "username": current_user.username,
         "nickname": current_user.nickname,
     }
+
+
+@router.get("/me", response_model=UserMeResponse)
+def get_my_profile(current_user: User = Depends(get_current_user)):
+    return current_user

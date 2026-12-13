@@ -58,15 +58,21 @@ def create_performance_log(
 def get_performance_logs(
     db: Session, user_id: int, year: Optional[int] = None
 ) -> List[PerformanceLog]:
-    query = db.query(PerformanceLog).options(
-    joinedload(PerformanceLog.venue),
-    selectinload(PerformanceLog.expenses),
-)
+    query = (
+        db.query(PerformanceLog)
+        .options(
+            joinedload(PerformanceLog.venue),
+            selectinload(PerformanceLog.expenses),
+        )
+        .filter(PerformanceLog.user_id == user_id)
+    )
     if year:
         query = query.filter(extract("year", PerformanceLog.visited_date) == year)
-    return query.order_by(
-        PerformanceLog.visited_date.desc(), PerformanceLog.id.desc()
-    ).all()
+    return (
+        query.order_by(
+            PerformanceLog.visited_date.desc(), PerformanceLog.id.desc()
+        ).all()
+    )
 
 
 def get_performance_log_by_id(

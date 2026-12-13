@@ -1,16 +1,18 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from app.api.v1.deps import get_current_user
 from app.core.security import create_access_token, hash_password, verify_password
+from app.core.limiter import limiter
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.auth import AuthRequest, NicknameUpdateRequest, TokenResponse, UserMeResponse
+from app.schemas.auth import LoginRequest, SignupRequest, NicknameUpdateRequest, TokenResponse, UserMeResponse
 
 router = APIRouter()
 
 
 @router.post("/signup", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def signup(payload: AuthRequest, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def signup(request: Request, payload: SignupRequest, db: Session = Depends(get_db)):
     existing_user = db.query(User).filter(User.username == payload.username).first()
     if existing_user:
         raise HTTPException(
@@ -36,7 +38,8 @@ def signup(payload: AuthRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: AuthRequest, db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == payload.username).first()
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(

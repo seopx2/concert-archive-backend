@@ -2,7 +2,20 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class AuthRequest(BaseModel):
+class SignupRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=30)
+    password: str = Field(..., min_length=8, max_length=100)
+
+    @field_validator("username")
+    @classmethod
+    def strip_username(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("아이디(닉네임)는 공백 제외 2자 이상이어야 합니다.")
+        return cleaned
+
+
+class LoginRequest(BaseModel):
     username: str = Field(..., min_length=2, max_length=30)
     password: str = Field(..., min_length=4, max_length=100)
 
@@ -11,7 +24,7 @@ class AuthRequest(BaseModel):
     def strip_username(cls, v: str) -> str:
         cleaned = v.strip()
         if len(cleaned) < 2:
-            raise ValueError("아이디는 공백 제외 2자 이상이어야 합니다.")
+            raise ValueError("아이디(닉네임)는 공백 제외 2자 이상이어야 합니다.")
         return cleaned
 
 

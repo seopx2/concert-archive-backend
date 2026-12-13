@@ -1,9 +1,10 @@
 # API 엔드포인트: 공연 기록 관련
 
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 from app.api.v1.deps import get_current_user
+from app.core.limiter import limiter
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.performance import (
@@ -31,7 +32,9 @@ def create_performance(
 
 
 @router.post("/parse-ticket", response_model=TicketParseResponse)
+@limiter.limit("15/minute")
 def parse_ticket_ocr_text(
+    request: Request,
     payload: TicketParseRequest,
     db: Session = Depends(get_db),
 ):
